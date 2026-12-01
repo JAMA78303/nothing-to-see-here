@@ -1,0 +1,29 @@
+{
+  "title": "A man threw a live alligator through a drive-thru window",
+  "voice": "am_michael",
+  "speed": 1.15,
+  "gap": 0.04,
+  "tail": 0.15,
+  "highlight": [],
+  "say": { "2015": "twenty fifteen" },
+  "shots": [
+    { "shot": "hook", "text": "A man threw a live alligator... through a Wendy's drive-thru window." },
+    { "shot": "road", "text": "Florida, 2015. Two in the morning. He found it at the side of the road... and picked it up." },
+    { "shot": "throw", "text": "Then he pulled up to the window... and threw it in.", "flash": true },
+    { "shot": "kitchen", "text": "Staff found a three-and-a-half-foot gator in the kitchen." },
+    { "shot": "court", "text": "Police charged him with assault with a deadly weapon. The weapon was the alligator." },
+    { "shot": "release", "text": "He got a year of probation... and the gator went back to the wild." },
+    { "shot": "loop", "text": "No wonder GTA 6 is set in Florida." }
+  ],
+  "sfx": [
+    { "sound": "whoosh", "shot": "throw", "at": 1.0, "length": 0.6, "gain": 0.6 },
+    { "sound": "impact", "shot": "throw", "at": 1.5, "length": 0.8, "gain": 0.6 },
+    { "sound": "impact", "shot": "court", "at": 0.0, "length": 0.8, "gain": 0.4 },
+    { "sound": "whoosh", "shot": "loop", "at": 0.0, "length": 0.5, "gain": 0.4 }
+  ],
+  "youtube": {
+    "title": "This Real Florida Story Is Wilder Than GTA 6 🐊 #shorts",
+    "description": "At about 2:15 in the morning on October 11, 2015, a man pulled up to a Wendy's drive-thru in Loxahatchee, Florida… and threw a live 3.5-foot alligator through the window 🐊\n\nHe had picked the gator up at the side of the road. Staff found it in the kitchen, and wildlife officers caught it. Nobody was hurt.\n\nThe man was arrested in 2016 and charged with assault with a deadly weapon — the weapon being the alligator. His family said it was meant as a prank on someone who worked there. He was sentenced to a year of probation, and the gator was released back into the wild.\n\nNo wonder GTA 6 is set in Florida.\n\n🐊 What's the wildest Florida story you've heard? Tell me in the comments.\n🔔 Follow for more real stories.\n\n#shorts #gta6 #floridaman #florida #alligator #truestory #funnystory #animation",
+    "tags": ["gta 6", "gta 6 florida", "florida man", "florida man alligator", "alligator drive thru", "wendys alligator", "real life gta", "true story", "funny news", "crazy florida", "did you know", "animation", "cartoon", "shorts"]
+  }
+}

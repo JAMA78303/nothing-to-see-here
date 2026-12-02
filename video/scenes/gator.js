@@ -143,6 +143,7 @@ const beams = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometr
   const X = 60;
   const fl = add(new THREE.PlaneGeometry(10, 6), lit({ map: ctex(128, 128, (g) => { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { g.fillStyle = (i + j) % 2 ? "#e8e4dc" : "#c8463a"; g.fillRect(i * 32, j * 32, 32, 32); } }, 8, 5) }), X, 0.02, 0); fl.rotation.x = -Math.PI / 2;
   box(10, 4, 0.2, lit({ color: "#e8eef0" }), X, 2, -2.6);
+  box(10, 0.1, 8, lit({ color: "#f2f2ee" }), X, 3.6, 1.2).castShadow = false;   // ceiling (lets the light in)
   for (let i = 0; i < 10; i++) box(0.9, 0.9, 0.02, lit({ color: i % 2 ? "#dfe8ec" : "#cfdce2" }), X - 4.5 + i * 1.0, 1.6, -2.48);
   const steel = lit({ color: "#b8bec6" });
   box(6, 0.95, 0.8, steel, X, 0.48, -1.9);                                    // back counter (staff stand on top)
@@ -309,5 +310,5 @@ start((time, tl) => {
   for (const g of [gator, gator2]) if (g.visible && shot !== "release") faceCamera(g);
   for (const g of [gator, gator2]) { const b = g.userData.blob, f = g.userData.floor; b.visible = g.visible && f >= 0; if (b.visible) { const hgt = Math.max(0, g.position.y - f); b.position.set(g.position.x, f + 0.015, g.position.z + 0.05); b.material.opacity = 0.32 / (1 + hgt * 1.5); b.scale.set(1 + hgt * 0.3, 0.3, 1); } }
   if (look.bokeh) look.bokeh.uniforms.focus.value = camera.position.distanceTo(l);
-  aimSun(loopShot ? 120 : -40, loopShot ? 32 : 50, V(camera.position.x, 0, -2), 60);
+  aimSun(loopShot ? 120 : inside ? 140 : -40, loopShot ? 32 : inside ? 55 : 50, V(camera.position.x, 0, -2), 60);
 });

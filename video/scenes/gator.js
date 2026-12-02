@@ -53,7 +53,10 @@ function makeGator(len = 1.6) {
   const mat = cardShade(new THREE.MeshLambertMaterial({ map: GATOR.still, alphaTest: 0.5, side: THREE.DoubleSide }));
   const m = new THREE.Mesh(new THREE.PlaneGeometry(len, len / 2), mat); m.layers.set(NOINK); m.castShadow = true;
   const g = new THREE.Group(); g.add(m); m.position.y = len / 4 - len * 0.04; scene.add(g);
-  g.userData.set = (tex, dir = 1) => { mat.map = tex; m.scale.x = dir; }; g.userData.mesh = m; return g;
+  g.userData.set = (tex, dir = 1) => { mat.map = tex; m.scale.x = dir; }; g.userData.mesh = m;
+  const blob = new THREE.Mesh(new THREE.CircleGeometry(len * 0.45, 24), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.3, depthWrite: false }));
+  blob.rotation.x = -Math.PI / 2; blob.scale.set(1, 0.3, 1); blob.layers.set(NOINK); scene.add(blob); g.userData.blob = blob; g.userData.floor = 0;
+  return g;
 }
 const gator = makeGator(1.6), gator2 = makeGator(2.3);
 
@@ -67,13 +70,18 @@ const gator = makeGator(1.6), gator2 = makeGator(2.3);
 }
 
 // ---------------- the DRIVE-THRU at x 0 ----------------
-const winLight = new THREE.PointLight("#ffd9a0", 6, 8, 1.2); winLight.position.set(0, 2, -1.0); scene.add(winLight);
+const winLight = new THREE.PointLight("#ffd9a0", 6, 9, 1.2); winLight.position.set(0, 2.4, -1.6); scene.add(winLight);
+const lotLight = new THREE.PointLight("#fff0c8", 10, 14, 1.0); lotLight.position.set(0.5, 4.5, 3.5); scene.add(lotLight);
 {
   const brick = lam({ map: ctex(256, 256, (g, w, h) => { g.fillStyle = "#c9b48a"; g.fillRect(0, 0, w, h); g.strokeStyle = "#a8936a"; g.lineWidth = 3; for (let y = 0; y < h; y += 32) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); for (let x = (y / 32) % 2 * 32; x < w; x += 64) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 32); g.stroke(); } } }, 6, 3) });
   // front wall with a window hole: four boxes around the opening (window 1.6 wide, from y 1.0 to 2.2)
   box(4.2, 4.0, 0.3, brick, -3.0, 2.0, 0); box(4.2, 4.0, 0.3, brick, 3.0, 2.0, 0);
   box(1.8, 1.0, 0.3, brick, 0, 0.5, 0); box(1.8, 1.8, 0.3, brick, 0, 3.1, 0);
   box(1.8, 0.08, 0.45, lit({ color: "#cfd4da" }), 0, 1.02, 0.08);                         // the sill
+  const inner = lit({ color: "#e8d2a8" }); box(4.2, 4.0, 0.04, inner, -3.0, 2.0, -0.17); box(4.2, 4.0, 0.04, inner, 3.0, 2.0, -0.17); box(1.8, 1.0, 0.04, inner, 0, 0.5, -0.17); box(1.8, 1.8, 0.04, inner, 0, 3.1, -0.17);
+  for (const x of [-0.85, 0.85]) box(0.08, 1.3, 0.36, lit({ color: "#b8bec6" }), x, 1.6, 0);   // the window frame
+  box(1.78, 0.08, 0.36, lit({ color: "#b8bec6" }), 0, 2.22, 0);
+  const pos = add(new THREE.BoxGeometry(0.45, 0.3, 0.35), lit({ color: "#2a2a30" }), -0.55, 1.2, -0.45); void pos;            // the till
   box(10, 0.5, 0.5, lit({ color: "#d6402e" }), 0, 4.2, 0.05); box(10, 0.12, 0.55, lit({ color: "#f2c84a" }), 0, 3.95, 0.05);
   sign("BURGERS", "#ff5a4a", 3.0, 0.8, -2.8, 3.0, 0.17); sign("PICK UP", "#4ae0ff", 1.5, 0.45, 0, 2.5, 0.17);
   // inside: a warm back wall, a menu board, a counter
@@ -94,24 +102,32 @@ function palm(x, z, s) {
   return trunk;
 }
 
-// an open-top jeep (so the driver shows): at the window for the throw, at the roadside for the pick-up
+// a pickup truck with a real cab: roof, pillars, both side windows wound down (so we see the driver sitting inside)
 function truck(col) {
-  const g = new THREE.Group(); scene.add(g); const body = lit({ color: col }), dark = lit({ color: "#1e1e24" }), glass = lit({ color: "#8ab0c8" });
-  box(3.8, 0.9, 1.8, body, 0, 0.85, 0, g); box(1.2, 0.2, 1.8, body, 1.3, 1.37, 0, g);
-  box(0.06, 0.5, 1.6, glass, 0.68, 1.55, 0, g); box(0.08, 0.08, 1.7, dark, 0.68, 1.82, 0, g);
-  box(0.25, 0.45, 1.6, dark, -1.0, 1.45, 0, g);   // back seat
-  for (const [x, z] of [[1.4, 0.95], [-1.4, 0.95], [1.4, -0.95], [-1.4, -0.95]]) { const w = add(new THREE.CylinderGeometry(0.42, 0.42, 0.3, 18), dark, x, 0.42, z, g); w.rotation.x = Math.PI / 2; }
-  for (const z of [0.6, -0.6]) { const l = add(new THREE.SphereGeometry(0.13, 10, 8), glow("#fff6c8"), 2.2, 0.85, z, g); l.scale.x = 0.4; l.position.y = 1.0; }
+  const g = new THREE.Group(); scene.add(g); const body = lit({ color: col }), dark = lit({ color: "#26262c" }), glass = new THREE.MeshLambertMaterial({ color: "#9ac0d8", transparent: true, opacity: 0.45 }), chrome = lit({ color: "#d8dce2" }), seat = lit({ color: "#4a3a32" });
+  box(4.6, 0.62, 1.9, body, 0, 0.78, 0, g);                                                       // lower body
+  box(1.5, 0.3, 1.9, body, 1.55, 1.24, 0, g);                                                     // hood
+  box(0.08, 0.22, 1.7, chrome, 2.32, 0.8, 0, g); box(0.1, 0.14, 2.0, chrome, 2.33, 0.5, 0, g);     // grille, bumper
+  box(0.08, 0.75, 1.9, body, -0.55, 1.47, 0, g);                                                  // cab back wall
+  box(0.1, 0.08, 1.9, body, -0.55, 1.88, 0, g); box(0.1, 0.08, 1.9, body, 0.75, 1.88, 0, g);
+  box(1.4, 0.08, 1.92, body, 0.1, 1.92, 0, g);                                                    // roof
+  for (const z of [0.92, -0.92]) { box(0.1, 0.8, 0.08, body, -0.55, 1.5, z, g); const pl = box(0.1, 0.85, 0.08, body, 0.68, 1.5, z, g); pl.rotation.z = 0.12; }
+  const ws = box(0.03, 0.72, 1.76, glass, 0.68, 1.52, 0, g); ws.rotation.z = 0.12; ws.castShadow = false;
+  box(0.5, 0.12, 1.7, seat, -0.25, 1.12, 0, g); box(0.12, 0.55, 1.7, seat, -0.45, 1.4, 0, g);    // bench seat
+  const wheel = add(new THREE.TorusGeometry(0.17, 0.03, 6, 18), dark, 0.42, 1.38, -0.45, g); wheel.rotation.set(0, Math.PI / 2, 0.5);
+  box(1.9, 0.38, 0.08, body, -1.35, 1.27, 0.91, g); box(1.9, 0.38, 0.08, body, -1.35, 1.27, -0.91, g); box(0.08, 0.38, 1.9, body, -2.27, 1.27, 0, g);   // bed walls
+  for (const [x, z] of [[1.45, 0.96], [-1.45, 0.96], [1.45, -0.96], [-1.45, -0.96]]) { const w = add(new THREE.CylinderGeometry(0.42, 0.42, 0.3, 18), dark, x, 0.42, z, g); w.rotation.x = Math.PI / 2; const h = add(new THREE.CylinderGeometry(0.2, 0.2, 0.32, 12), chrome, x, 0.42, z, g); h.rotation.x = Math.PI / 2; }
+  for (const z of [0.62, -0.62]) { const l = add(new THREE.CircleGeometry(0.12, 16), glow("#fff6c8"), 2.37, 1.02, z, g); l.rotation.y = Math.PI / 2; l.castShadow = false; }
   return g;
 }
-const pickup = truck("#e8b830");
-const driver = T({ jacket: "#f2f2ea", pants: "#3b4a6a", boots: "#2a2a2a", hat: "cap", cap: "#c8463a" }, { expr: "grin", seed: 51 }, 0.85);
+const pickup = truck("#c8463a");
+const driver = T({ jacket: "#f2f2ea", pants: "#3b4a6a", boots: "#2a2a2a", hat: "cap", cap: "#2f5f9a" }, { expr: "grin", seed: 51 }, 0.85);
 
 // ---------------- the ROADSIDE + swamp at x 30 ----------------
 {
   const X = 30;
-  const grass = add(new THREE.PlaneGeometry(40, 10), lam({ color: "#3f5a34" }), X, 0.02, -6); grass.rotation.x = -Math.PI / 2;
-  const water = add(new THREE.PlaneGeometry(40, 14), lit({ color: "#24414a" }), X, 0.03, -16); water.rotation.x = -Math.PI / 2; water.receiveShadow = false;
+  const grass = add(new THREE.PlaneGeometry(40, 8), lam({ color: "#4f7a3a" }), X, 0.02, -5); grass.rotation.x = -Math.PI / 2;
+  const water = add(new THREE.PlaneGeometry(40, 14), new THREE.MeshBasicMaterial({ color: "#2f5f6a", transparent: true, opacity: 0.92 }), X, 0.04, -16); water.rotation.x = -Math.PI / 2; water.receiveShadow = false;
   for (let i = 0; i < 40; i++) { const r = add(new THREE.ConeGeometry(0.05, 1.0 + rnd() * 0.8, 4), lam({ color: "#5a7a3a" }), X - 12 + rnd() * 24, 0.5, -9.6 - rnd() * 1.4); r.rotation.z = (rnd() - 0.5) * 0.3; }
   for (let i = 0; i < 7; i++) { const x = X - 14 + i * 4.6 + rnd(); const t = box(0.4, 7, 0.4, lam({ color: "#4a3a2a" }), x, 3.5, -14 - rnd() * 4); void t; const c = add(new THREE.SphereGeometry(2.0, 10, 8), lam({ color: "#2c4a2a" }), x, 7, t.position.z); c.scale.y = 0.5; }
   for (let i = 0; i < 6; i++) box(0.5, 0.03, 0.12, glow("#f2e8c0"), X - 10 + i * 4, 0.02, 1.2);   // centre line
@@ -144,9 +160,9 @@ const staff = [0, 1].map(i => T({ jacket: "#d6402e", pants: "#2a2a34", boots: "#
 {
   const X = 90;
   const fl = add(new THREE.PlaneGeometry(12, 8), lit({ color: "#8a6a4a" }), X, 0.02, 0); fl.rotation.x = -Math.PI / 2;
-  box(12, 5, 0.2, lit({ map: ctex(256, 128, (g, w, h) => { g.fillStyle = "#6a4a32"; g.fillRect(0, 0, w, h); g.strokeStyle = "#523622"; g.lineWidth = 4; for (let x = 0; x < w; x += 32) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } }, 3, 1) }), X, 2.5, -3);
+  box(12, 5, 0.2, lit({ map: ctex(256, 128, (g, w, h) => { g.fillStyle = "#9a7050"; g.fillRect(0, 0, w, h); g.strokeStyle = "#7a5438"; g.lineWidth = 4; for (let x = 0; x < w; x += 32) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } }, 3, 1) }), X, 2.5, -3);
   box(3.4, 1.4, 1.0, lit({ color: "#5a3a22" }), X, 0.7, -2.0); box(3.6, 0.12, 1.1, lit({ color: "#7a5434" }), X, 1.45, -2.0);    // judge's bench
-  const seal = add(new THREE.CircleGeometry(0.6, 32), lit({ color: "#c9a040" }), X, 3.4, -2.88); seal.castShadow = false;
+  const seal = add(new THREE.CircleGeometry(0.45, 32), lit({ map: clampTex(ctex(200, 200, (g, w, h) => { g.fillStyle = "#c9a040"; g.beginPath(); g.arc(w / 2, h / 2, 98, 0, 7); g.fill(); g.strokeStyle = "#7a5a1a"; g.lineWidth = 8; g.beginPath(); g.arc(w / 2, h / 2, 80, 0, 7); g.stroke(); g.fillStyle = "#7a5a1a"; g.font = "bold 26px Georgia"; g.textAlign = "center"; g.fillText("COURT", w / 2, h / 2 + 9); })) }), X, 3.4, -2.88); seal.castShadow = false;
   box(1.8, 0.75, 0.9, lit({ color: "#7a5434" }), X + 2.7, 0.38, 0.4);   // evidence table
   box(0.08, 2.4, 0.08, lit({ color: "#c9a040" }), X - 3.6, 1.2, -2.4);
   const fl2 = add(new THREE.PlaneGeometry(1.2, 0.8, 8, 1), new THREE.MeshBasicMaterial({ map: ctex(120, 80, (c, w, h) => { for (let i = 0; i < 13; i++) { c.fillStyle = i % 2 ? "#ffffff" : "#b22234"; c.fillRect(0, i * h / 13, w, h / 13 + 1); } c.fillStyle = "#3c3b6e"; c.fillRect(0, 0, w * 0.42, h * 7 / 13); }), side: THREE.DoubleSide }), X - 3.0, 2.1, -2.4); fl2.castShadow = false;
@@ -164,7 +180,7 @@ const tagLen = tag("3.5 FT GATOR", "#9ad46a", 2.0, 0.5);
 const palms = [];
 {
   const X = 120;
-  for (let i = 0; i < 6; i++) { palms.push(palm(X - 9 + i * 3.6, -3.4 - (i % 2) * 0.8, 1.1)); palms.push(palm(X - 7 + i * 3.6, 5.5, 1.1)); }
+  for (let i = 0; i < 6; i++) { palms.push(palm(X - 9 + i * 3.6, -3.4 - (i % 2) * 0.8, 1.1));  }
   const cols = ["#ff4fb8", "#4ae0ff", "#ffb84a", "#9a6aff"];
   for (let i = 0; i < 5; i++) { const x = X - 10 + i * 5, h = 4 + (i % 3) * 1.5; box(4.4, h, 3, lit({ color: ["#f2c0d0", "#c0e8f0", "#f2e0b0", "#d8c8f2", "#f2c0d0"][i] }), x, h / 2, -7); box(4.4, 0.1, 0.1, glow(cols[i % 4]), x, h - 0.4, -5.45); box(4.4, 0.1, 0.1, glow(cols[(i + 1) % 4]), x, 0.6, -5.45); }
   sign("FLORIDA", "#ff4fb8", 4.4, 1.1, X, 4.4, -5.4);
@@ -175,6 +191,8 @@ const vert = new THREE.Group(); scene.add(vert);
 {
   const pink = lit({ color: "#ff6ab0" }), dark = lit({ color: "#1e1e24" });
   box(4.0, 0.6, 1.8, pink, 0, 0.7, 0, vert); box(1.2, 0.25, 1.8, pink, 1.3, 1.1, 0, vert);
+  box(0.2, 0.6, 1.6, lit({ color: "#f2f2ea" }), -0.85, 1.25, 0, vert); box(0.7, 0.12, 1.6, lit({ color: "#f2f2ea" }), -0.55, 1.02, 0, vert);
+  const sw = add(new THREE.TorusGeometry(0.2, 0.035, 6, 18), dark, 0.45, 1.3, 0.35, vert); sw.rotation.set(0, Math.PI / 2, 0.5);
   for (const [x, z] of [[1.3, 0.9], [-1.3, 0.9], [1.3, -0.9], [-1.3, -0.9]]) { const w = add(new THREE.CylinderGeometry(0.38, 0.38, 0.28, 18), dark, x, 0.4, z, vert); w.rotation.x = Math.PI / 2; }
 }
 const sunset = new THREE.Mesh(new THREE.PlaneGeometry(160, 60), new THREE.MeshBasicMaterial({ map: ctex(32, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#2a1a5a"); gr.addColorStop(0.5, "#c8408a"); gr.addColorStop(0.8, "#ff9a4a"); gr.addColorStop(1, "#ffd27a"); g.fillStyle = gr; g.fillRect(0, 0, w, h); }), fog: false }));
@@ -196,45 +214,49 @@ start((time, tl) => {
   const shot = tl.shot, k = tl.k, st = tl.since(shot);
   const loopShot = shot === "loop", inside = shot === "kitchen" || shot === "court" || (shot === "release" && k < 0.5);
   setLight(loopShot ? "golden" : "day", { sunI: 3.2 });
-  sun.intensity = loopShot ? 3.4 : inside ? 3.2 : 0.9; hemi.intensity = loopShot ? 0.7 : inside ? 1.1 : 0.35;
-  scene.background = new THREE.Color(loopShot ? "#c8408a" : "#0e1430");
-  scene.fog = new THREE.Fog(untone(loopShot ? "#e88aa0" : "#141a3a"), 30, 140);
-  winLight.intensity = shot === "hook" || shot === "throw" ? 6 : 0;
+  const drive = shot === "hook" || shot === "throw";
+  sun.intensity = loopShot ? 2.4 : inside ? 3.0 : drive ? 1.6 : 2.0; hemi.intensity = loopShot ? 1.0 : inside ? 1.25 : 0.85;
+  scene.background = new THREE.Color(loopShot ? "#c8408a" : "#1b2552");
+  scene.fog = new THREE.Fog(untone(loopShot ? "#e88aa0" : "#24305e"), 30, 140);
+  winLight.intensity = drive ? 5 : 0; lotLight.intensity = drive ? 10 : 0;
   for (const c of people) c.visible = false;
   sunset.visible = false;
   for (const o of [gator, gator2, pickup, vert, gavel, tagWeapon, tagProb, arrow, bang, tagLen, ...beams]) o.visible = false;
-  gator.rotation.set(0, 0, 0); gator.userData.mesh.rotation.z = 0;
+  gator.rotation.set(0, 0, 0); gator.userData.mesh.rotation.z = 0; gator.userData.floor = 0; gator2.userData.floor = 0;
   const fly = GATOR.fly[Math.floor(time * 12) % 3];
 
   let p, l;
   if (shot === "hook" || shot === "throw") {
-    // the jeep pulls up parallel to the wall; the driver's seat is right by the window
-    pickup.visible = true; pickup.position.set(0.5, 0, 1.6); pickup.rotation.y = 0;
-    driver.visible = true; driver.position.set(-0.1, 0.2, 1.2);
-    max.visible = true; max.position.set(0.15, 0, -0.9);
-    gator.visible = true; sunset.visible = false;
+    // looking OUT through the drive-thru window from inside: the truck is right outside, the driver at his wheel
+    pickup.visible = true; pickup.rotation.y = Math.PI; driver.visible = true; max.visible = true; gator.visible = true;
+    max.position.set(0.62, 0, -0.75);
     if (shot === "hook") {
-      // already mid-air on frame 1, in slow motion, filling the screen; then it lands inside and Max leaps
-      const s = st < 2.0 ? st / 2.0 * 0.35 : Math.min(1, 0.35 + (st - 2.0) / 0.5 * 0.65);
-      gator.position.set(lerp(0.35, 0.2, s), 1.75 + 0.35 * Math.sin(s * Math.PI) - (s > 0.85 ? (s - 0.85) * 3 : 0), lerp(2.1, -0.7, s)); gator.userData.set(fly, 1);
-      gator.userData.mesh.rotation.z = 0.3 * Math.sin(time * 2.2);
-      p = V(lerp(1.0, 0.9, k), 1.8, lerp(4.9, 4.6, k)); l = V(0.1, 1.7, 0.6);
-      max.userData.draw({ expr: "m_shock", mode: s > 0.8 ? "fall" : "stand" });
-      max.position.y = s > 0.8 ? 0.25 * Math.abs(Math.sin(st * 9)) : 0;
-      driver.userData.draw({ expr: "grin", seed: 51, prop: ["hand", 1] });
+      // frame 1: the gator is already mid-air, jaws open, in slow motion, coming through the window at us
+      pickup.position.set(0.1, 0, 1.75); driver.position.set(-0.05, 0.12, 1.32); max.position.set(0.5, 0, -0.3);
+      const s = st < 2.2 ? st / 2.2 * 0.3 : Math.min(1, 0.3 + (st - 2.2) / 0.35 * 0.7);
+      gator.position.set(lerp(0.2, 0.35, s), 1.62 + 0.12 * Math.sin(s * Math.PI) - s * s * 1.2, lerp(0.75, -2.0, s)); gator.userData.set(fly, 1);
+      gator.userData.mesh.rotation.z = 0.25 * Math.sin(time * 1.6) - 0.1;
+      p = V(lerp(0.05, 0.0, k), 1.62, lerp(-2.55, -2.4, k)); l = V(0.05, 1.5, 1.5);
+      max.userData.draw({ expr: "m_shock", mode: s > 0.85 ? "fall" : "stand" });
+      max.position.y = s > 0.85 ? 0.15 * Math.abs(Math.sin(st * 9)) : 0;
+      driver.userData.draw({ expr: "grin", seed: 51, prop: ["hand", 0.9] });
+      gator.userData.floor = -1;
     } else {
-      // the windup and the throw, at full speed
-      const thr = st > 0.9, s = thr ? Math.min(1, (st - 0.9) / 0.45) : 0;
-      gator.position.set(lerp(-0.1, 0.2, s), 2.15 + 0.5 * Math.sin(s * Math.PI) - s * 0.6, lerp(1.25, -0.7, s));
-      gator.userData.set(thr ? fly : GATOR.snap[Math.floor(time * 8) % 4], 1);
-      driver.userData.draw({ expr: "grin", seed: 51, mode: thr ? "stand" : "fall", prop: thr ? ["hand", 1] : undefined });
-      max.userData.draw({ expr: s > 0.85 ? "m_shock" : "m_neutral", mode: s > 0.85 ? "fall" : "stand" });
-      p = V(lerp(1.7, 1.5, ease(k)), 2.0, lerp(5.8, 5.4, ease(k))); l = V(0.0, 1.7, 0.6);
-      bang.visible = st > 1.4 && st < 2.1; bang.position.set(0.3, 2.9, 0.3); bang.scale.setScalar(Math.min(0.75, (st - 1.4) * 4)); bang.quaternion.copy(camera.quaternion);
+      // the truck rolls up to the window... he lifts the gator up from the seat... and throws it in
+      const roll = ease(Math.min(1, st / 0.7)); pickup.position.set(lerp(3.2, 0.1, roll), 0, 1.75); driver.position.set(pickup.position.x - 0.15, 0.12, 1.32);
+      const lift = Math.min(1, Math.max(0, (st - 0.75) / 0.35)), thr = st > 1.15, s = thr ? Math.min(1, (st - 1.15) / 0.4) : 0;
+      gator.position.set(driver.position.x + 0.25 + s * 0.2, lerp(1.0, 1.55, lift) + 0.3 * Math.sin(s * Math.PI) - s * 0.3, lerp(1.25, -2.0, s));
+      gator.visible = st > 0.75;
+      gator.userData.set(thr ? fly : GATOR.snap[Math.floor(time * 8) % 4], 1); gator.userData.mesh.rotation.z = thr ? -0.2 : 0.1;
+      driver.userData.draw({ expr: "grin", seed: 51, mode: thr || lift < 1 ? "stand" : "fall", prop: thr ? ["hand", 1] : undefined });
+      max.userData.draw({ expr: s > 0.6 ? "m_shock" : "m_smile", mode: s > 0.8 ? "fall" : "stand", wave: s > 0 ? undefined : 0.4 });
+      p = V(0.25, 1.65, -2.9); l = V(0.1, 1.45, 1.5);
+      bang.visible = st > 1.5 && st < 2.2; bang.position.set(0.2, 2.05, -1.3); bang.scale.setScalar(Math.min(0.42, (st - 1.5) * 3)); bang.quaternion.copy(camera.quaternion);
+      gator.userData.floor = -1;
     }
   } else if (shot === "road") {
     [p, l] = CAMS.road; p = p.clone().lerp(l, 0.12 * ease(k));
-    pickup.visible = true; pickup.position.set(26.6, 0, 0.6); pickup.rotation.y = 0; sunset.visible = false;
+    pickup.visible = true; pickup.position.set(26.4, 0, 0.4); pickup.rotation.y = 0; sunset.visible = false;
     beams.forEach((b, i) => { b.visible = true; b.position.set(30.4, 0.04, 0.0 + i * 1.2); });
     driver.visible = true; driver.position.set(29.6, 0, 0.0);
     gator.visible = true;
@@ -243,8 +265,9 @@ start((time, tl) => {
       driver.position.x = lerp(28.6, 29.7, ease(Math.min(1, k / 0.5)));
       driver.userData.draw({ expr: "grin", seed: 51, mode: k < 0.5 ? "stroll" : "stand", phase: (st * 1.3) % 1 });
     } else {          // ...and picks it up, over his head
+      gator.userData.floor = -1;
       driver.userData.draw({ expr: "grin", seed: 51, mode: "fall" });
-      gator.position.set(29.6, 1.85 + 0.03 * Math.sin(time * 9), 0.15); gator.userData.set(GATOR.snap[Math.floor(time * 8) % 4], 1);
+      gator.position.set(29.62, 1.42 + 0.03 * Math.sin(time * 9), 0.15); gator.userData.set(GATOR.snap[Math.floor(time * 8) % 4], 1);
       gator.userData.mesh.rotation.z = 0.12 * Math.sin(time * 7);
     }
   } else if (shot === "kitchen") {
@@ -257,7 +280,7 @@ start((time, tl) => {
   } else if (shot === "court") {
     [p, l] = CAMS.court; p = p.clone().lerp(l, 0.12 * ease(k));
     cop.visible = true; cop.position.set(91.35, 0, 0.6); cop.userData.draw({ expr: "stern", seed: 88, prop: ["hand", 0.75] });
-    gator.visible = true; gator.position.set(92.75, 0.76, 0.4); gator.userData.set(k > 0.5 ? GATOR.snap[Math.floor(time * 8) % 4] : GATOR.still, -1);
+    gator.visible = true; gator.position.set(92.75, 0.76, 0.4); gator.userData.floor = 0.77; gator.userData.set(k > 0.5 ? GATOR.snap[Math.floor(time * 8) % 4] : GATOR.still, -1);
     tagWeapon.visible = k > 0.45; tagWeapon.position.set(92.15, 2.75, 0.6); tagWeapon.scale.setScalar(Math.min(1, (k - 0.45) * 10) * 0.75); tagWeapon.quaternion.copy(camera.quaternion);
     arrow.visible = tagWeapon.visible; arrow.position.set(92.75, 2.05 + 0.05 * Math.sin(time * 10), 0.6); arrow.quaternion.copy(camera.quaternion);
   } else if (shot === "release") {
@@ -268,22 +291,23 @@ start((time, tl) => {
     } else {         // the gator slides back into the swamp
       const u = (k - 0.5) / 0.5;
       p = V(29.8, 1.3, -5.2); l = V(30.3, 0.4, -10); sunset.visible = false;
-      gator.visible = true; gator.position.set(lerp(29.4, 30.9, u), -0.4 * Math.max(0, u - 0.45), lerp(-8.2, -10.2, u)); gator.userData.set(GATOR.walk[Math.floor(time * 6) % 4], 1);
+      gator.visible = true; gator.position.set(lerp(29.4, 30.9, u), -0.45 * Math.max(0, u - 0.4), lerp(-8.2, -10.2, u)); gator.userData.floor = u > 0.4 ? -1 : 0.03; gator.userData.set(GATOR.walk[Math.floor(time * 6) % 4], 1);
       gator.rotation.y = 0;
     }
   } else if (loopShot) {
     // the gator in sunglasses cruising a neon Florida street at sunset
     const u = ease(k);
     vert.visible = true; vert.position.set(lerp(117, 122, k), 0, 0.6); sunset.visible = true;
-    gator2.visible = true; gator2.position.set(vert.position.x - 0.65, 1.0, 0.6); gator2.userData.set(GATOR.shades, 1);
-    gator2.userData.mesh.rotation.z = 0.05 * Math.sin(time * 4);
-    p = V(vert.position.x + 2.6, lerp(2.3, 2.5, u), 7.2); l = V(vert.position.x - 0.2, 1.7, 0.0);
+    gator2.visible = true; gator2.position.set(vert.position.x - 0.1, 1.0, 1.0); gator2.userData.set(GATOR.shades, 1);
+    gator2.userData.mesh.rotation.z = 0.5 + 0.04 * Math.sin(time * 4); gator2.userData.floor = -1;
+    p = V(vert.position.x + 2.6, lerp(1.9, 2.1, u), 5.6); l = V(vert.position.x - 0.1, 1.5, 0.0);
   }
   camera.position.copy(p); camera.lookAt(l);
 
   people.forEach((c, i) => { if (c.visible) c.children[0].position.y = (CARD_H / 2 - CARD_H * 0.025) + 0.012 * Math.sin(time * 3 + i * 1.7); });
   for (const c of people) if (c.visible) faceCamera(c);
   for (const g of [gator, gator2]) if (g.visible && shot !== "release") faceCamera(g);
+  for (const g of [gator, gator2]) { const b = g.userData.blob, f = g.userData.floor; b.visible = g.visible && f >= 0; if (b.visible) { const hgt = Math.max(0, g.position.y - f); b.position.set(g.position.x, f + 0.015, g.position.z + 0.05); b.material.opacity = 0.32 / (1 + hgt * 1.5); b.scale.set(1 + hgt * 0.3, 0.3, 1); } }
   if (look.bokeh) look.bokeh.uniforms.focus.value = camera.position.distanceTo(l);
-  aimSun(loopShot ? 160 : -40, loopShot ? 14 : 42, V(camera.position.x, 0, -2), 60);
+  aimSun(loopShot ? 120 : -40, loopShot ? 32 : 50, V(camera.position.x, 0, -2), 60);
 });

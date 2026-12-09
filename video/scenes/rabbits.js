@@ -196,7 +196,6 @@ start((time, tl) => {
     napDraw({ expr: k < 0.55 ? "stern" : "grin", prop: k < 0.55 ? "sip" : undefined, wave: k >= 0.55 ? Math.abs(Math.sin(time * 6)) : undefined });
     tsar.userData.draw({ expr: "smile", seed: 33 }); max.userData.draw({ expr: k < 0.55 ? "m_neutral" : "m_smile" });
     if (k > 0.55) {  // he dreams of a rabbit hunt
-      const r = rabbits[0]; R(r, 59.05, 2.35 + 0.05 * Math.sin(time * 6), 0.35, "sit", 1, 0.9, null);
       carrotB.visible = false;
     }
   } else if (shot === "cages") {
@@ -222,7 +221,7 @@ start((time, tl) => {
       nap.visible = true; nap.position.set(0, 0, -0.4); napDraw({ expr: "nervous" });
       rabbits.forEach((r, i) => { if (i > 26) return; const a = (i / 26) * Math.PI + Math.PI, rad = 0.8 + (i % 3) * 0.45; R(r, Math.cos(a) * rad * 1.3, 0, -0.4 - Math.sin(a) * rad * 0.6, i % 4 === 0 ? "love" : "sit", Math.cos(a) < 0 ? 1 : -1, 0.9, 0); });
       carrotB.visible = true; carrotB.position.set(0.55, 2.2, -0.2); carrotB.scale.setScalar(Math.min(1, (k - 0.38) * 8) * 0.8); carrotB.quaternion.copy(camera.quaternion);
-      dinnerT.visible = k > 0.7; dinnerT.position.set(-0.25, 2.75, -0.2); dinnerT.scale.setScalar(Math.min(1, (k - 0.7) * 10) * 0.7); dinnerT.quaternion.copy(camera.quaternion);
+      dinnerT.visible = k > 0.7; dinnerT.position.set(-0.3, 2.45, -0.2); dinnerT.scale.setScalar(Math.min(1, (k - 0.7) * 10) * 0.7); dinnerT.quaternion.copy(camera.quaternion);
     }
   } else if (shot === "carriage") {
     p = V(lerp(89.6, 89.9, k), 1.6, 5.4); l = V(90, 1.3, -1);

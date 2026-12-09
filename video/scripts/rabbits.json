@@ -1,0 +1,28 @@
+{
+  "title": "Napoleon lost a fight to rabbits",
+  "voice": "am_michael",
+  "speed": 1.15,
+  "gap": 0.04,
+  "tail": 0.15,
+  "highlight": [],
+  "say": { "1807": "eighteen oh seven" },
+  "shots": [
+    { "shot": "hook", "text": "Napoleon conquered half of Europe... and lost a fight to rabbits." },
+    { "shot": "treaty", "text": "In 1807, after signing a peace treaty, he wanted to celebrate with a rabbit hunt." },
+    { "shot": "cages", "text": "His chief of staff had thousands of rabbits rounded up and released in a field." },
+    { "shot": "twist", "text": "But they weren't wild rabbits. They were farm rabbits... and they thought Napoleon was the guy bringing dinner.", "flash": true },
+    { "shot": "charge", "text": "So instead of running away, thousands of rabbits charged straight at him." },
+    { "shot": "carriage", "text": "Napoleon fled to his carriage... and the rabbits followed him in." },
+    { "shot": "loop", "text": "The man who beat Europe's best armies... beaten by bunnies." }
+  ],
+  "sfx": [
+    { "sound": "whoosh", "shot": "twist", "at": 0.0, "length": 0.5, "gain": 0.4 },
+    { "sound": "whoosh", "shot": "charge", "at": 0.3, "length": 0.6, "gain": 0.5 },
+    { "sound": "impact", "shot": "carriage", "at": 0.6, "length": 0.8, "gain": 0.5 }
+  ],
+  "youtube": {
+    "title": "Napoleon Lost a Battle… to Rabbits 🐇 #shorts",
+    "description": "Napoleon beat the best armies in Europe… but, as the story goes, he couldn't beat a field full of bunnies 🐇\n\nIn 1807, after the Treaties of Tilsit, Napoleon wanted to celebrate with a rabbit hunt. His chief of staff, Louis-Alexandre Berthier, had thousands of rabbits rounded up and released in a field.\n\nThe problem: they were tame farm rabbits, not wild ones. Instead of running away, they rushed straight at Napoleon — reportedly thinking he was there to feed them. The emperor retreated to his carriage, and the rabbits followed him in.\n\nThe story comes from later retellings rather than an official record from 1807, so take the details with a pinch of salt — but it's one of history's funniest defeats.\n\n🐇 Would you have stood your ground? Tell me in the comments.\n🔔 Follow for more weird history.\n\n#shorts #napoleon #history #rabbits #weirdhistory #funnyhistory #didyouknow #animation",
+    "tags": ["napoleon", "napoleon rabbits", "napoleon bunnies", "napoleon rabbit attack", "weird history", "funny history", "history facts", "did you know", "bonaparte", "french history", "rabbits", "animation", "cartoon", "shorts"]
+  }
+}

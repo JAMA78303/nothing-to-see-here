@@ -541,7 +541,7 @@ const bodyFront = (p, o, opts) => {
   const Bd = BUILD[o.build ?? "adult"], skin = o.skin ?? SKIN, two = Math.PI * 2, lid = lidOf(blink);
   const H = headBlob(seed, Bd.a, facing), W = 2 * H.a, HH = 2 * H.b, u = W / 100;
   const tall = (1 + Bd.torso + Bd.legs) * HH, sole = 975;
-  const bob = mode === "march" ? 0.025 * tall * Math.cos(2 * two * phase) : mode === "stroll" ? 0.015 * tall * Math.cos(2 * two * phase) : 0;
+  const bob = mode === "march" ? 0.025 * tall * Math.cos(2 * two * phase) : mode === "stroll" ? 0.015 * tall * Math.cos(2 * two * phase) : mode === "dance" ? -0.04 * tall * Math.abs(Math.sin(two * phase)) : 0;
   const torsoBot = mode === "sit" ? sole - 0.2 * HH : sole - Bd.legs * HH + bob;
   const chin = torsoBot - Bd.torso * HH, hc = chin - H.b, crown = hc - H.b, hipY = torsoBot - 0.12 * HH;
   const thick = thickAngle(light), ow = 5 * u;
@@ -563,6 +563,14 @@ const bodyFront = (p, o, opts) => {
       p.stroke(curve(h, k, f), legW, legCol);
       footStroke(p, f, [f[0] + (i ? 14 : -14) * u, f[1] + (i ? -6 : 4) * u], footW, footCol);
     });
+  } else if (mode === "dance") {   // local addition: a frantic jig, one leg kicking out sideways at a time
+    for (const [side, ph] of [[-1, 0], [1, 0.5]]) {
+      const up = Math.max(0, Math.sin(two * (phase + ph))) * 0.5 * HH;
+      const hx = 300 + side * 15 * u, fx = 300 + side * (20 * u + up * 1.1), fy = sole - 4 * u - up * 0.8 + bob * 0.5;
+      const k = [(hx + fx) / 2 + side * (6 * u + up * 0.25), (hipY + fy) / 2 - up * 0.15];
+      p.stroke(curve([hx, hipY], k, [fx, fy]), legW, legCol);
+      footStroke(p, [fx - side * 3 * u, fy], [fx + side * 13 * u, fy - up * 0.2], footW, footCol);
+    }
   } else if (o.dress) {
     for (const side of [-1, 1]) {
       const fx = 300 + side * 12 * u, fy = sole - 4 * u;
@@ -579,7 +587,7 @@ const bodyFront = (p, o, opts) => {
       footStroke(p, [fx - side * 3 * u, fy], [fx + side * 13 * u, fy + 0.5 * u], footW, footCol);
     }
   }
-  const sway = mode === "march" ? 1.6 * Math.sin(two * phase) : mode === "stroll" ? 1 * Math.sin(two * phase) : 0;
+  const sway = mode === "march" ? 1.6 * Math.sin(two * phase) : mode === "stroll" ? 1 * Math.sin(two * phase) : mode === "dance" ? 11 * Math.sin(two * phase) : 0;
   const A = tilt + sway;
   p.rot = A ? [rad(A), 300, hipY] : null;
   const dress = !!o.dress && mode !== "sit" && mode !== "fall";
@@ -606,6 +614,7 @@ const bodyFront = (p, o, opts) => {
   const rifle = !!o.rifle && (mode === "march" || mode === "stand" || mode === "stroll");
   const arms = [];
   if (mode === "sit") for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.1 * T.a + 6 * u), sh(side)[1] + 0.4 * HH], [tcx + side * (1.2 * T.a + 10 * u), torsoBot + 0.04 * HH]], front: false });
+  else if (mode === "dance") for (const side of [-1, 1]) { const w = Math.sin(two * (phase * 2 + (side > 0 ? 0.5 : 0))); arms.push({ pts: [sh(side), [tcx + side * (1.55 * T.a + (24 + 6 * w) * u), sh(side)[1] - (0.15 + 0.12 * w) * HH], [tcx + side * (1.85 * T.a + (34 + 14 * w) * u), sh(side)[1] - (0.55 + 0.2 * w) * HH]], front: true }); }
   else if (mode === "fall") for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.15 * T.a + 12 * u), sh(side)[1] - 0.25 * HH], [tcx + side * (1.3 * T.a + 24 * u), sh(side)[1] - 0.68 * HH]], front: false });
   else {
     arms.push({ pts: prop === "shako" ? hang(-1, 0) : hang(-1, -sw), front: false });
@@ -632,8 +641,9 @@ const bodyFront = (p, o, opts) => {
     } else arms.push({ pts: hang(1, sw), front: false });
   }
   const drawArm = (a) => {
-    p.stroke(curve(a.pts[0], a.pts[1], a.pts[2]), 5.2 * u, armCol);
-    p.dot(a.pts[2][0], a.pts[2][1], 5.5 * u);
+    const dz = mode === "dance";   // local addition: chunkier, lighter arms for the dance so they read at a distance
+    p.stroke(curve(a.pts[0], a.pts[1], a.pts[2]), (dz ? 8 : 5.2) * u, dz ? mix(o.jacket, INK, 0.2) : armCol);
+    if (dz) { p.dot(a.pts[2][0], a.pts[2][1], 9 * u); p.dot(a.pts[2][0], a.pts[2][1], 6.5 * u, skin); } else p.dot(a.pts[2][0], a.pts[2][1], 5.5 * u);
   };
   if (rifle) {
     p.band([R0, R1], "#7a4b2a", 5 * u, 1.5 * u, "round");

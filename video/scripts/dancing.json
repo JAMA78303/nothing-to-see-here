@@ -1,0 +1,27 @@
+{
+  "title": "The Dancing Plague of 1518",
+  "voice": "am_michael",
+  "speed": 1.15,
+  "gap": 0.04,
+  "tail": 0.15,
+  "highlight": [],
+  "say": { "1518": "fifteen eighteen", "Strasbourg": "Strass-burg" },
+  "shots": [
+    { "shot": "hook", "text": "In 1518, a whole city started dancing... and couldn't stop." },
+    { "shot": "start", "text": "In Strasbourg, one woman stepped into the street and started dancing. For days." },
+    { "shot": "spread", "text": "Within a week, dozens had joined her. Within a month, around four hundred." },
+    { "shot": "cure", "text": "The city's doctors had a cure: more dancing. So they built a stage... and hired a band.", "flash": true },
+    { "shot": "worse", "text": "It made it worse. People danced until they collapsed." },
+    { "shot": "shrine", "text": "Finally, the dancers were taken to a mountain shrine, given red shoes... and it stopped." },
+    { "shot": "loop", "text": "Nobody knows why it happened. Scientists still argue about it today." }
+  ],
+  "sfx": [
+    { "sound": "whoosh", "shot": "cure", "at": 0.0, "length": 0.5, "gain": 0.4 },
+    { "sound": "impact", "shot": "worse", "at": 1.6, "length": 0.8, "gain": 0.4 }
+  ],
+  "youtube": {
+    "title": "The Town That Couldn't Stop Dancing 💃 #shorts",
+    "description": "In July 1518, a woman in Strasbourg stepped into the street and started dancing — and didn't stop for days 💃\n\nWithin a week, dozens of people had joined her. Within a month, around 400 people were dancing in the streets, unable to stop.\n\nThe city's doctors decided the cure was… more dancing. Officials built a wooden stage and hired musicians to keep everyone going. It only made things worse, and dancers collapsed from exhaustion.\n\nIn the end, the dancers were taken to a shrine of St. Vitus in the mountains, given red shoes, and the outbreak finally faded.\n\nNobody knows for sure what caused it. Historians and scientists still debate it today — from mass hysteria brought on by famine and stress, to other theories.\n\n🤔 What do you think caused it? Tell me in the comments.\n🔔 Follow for more weird history.\n\n#shorts #history #dancingplague #weirdhistory #strasbourg #medieval #didyouknow #animation",
+    "tags": ["dancing plague", "dancing plague 1518", "strasbourg 1518", "dancing mania", "weird history", "history facts", "creepy history", "medieval history", "unsolved mysteries", "did you know", "animation", "cartoon", "shorts"]
+  }
+}
